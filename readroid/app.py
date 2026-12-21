@@ -521,9 +521,28 @@ def ai_assistant() -> None:
 
 
 
-from wcwidth import wcwidth, wcswidth
-import arabic_reshaper
-from bidi.algorithm import get_display
+# wcwidth/arabic-reshaper/python-bidi sao opcionais (melhoram o desenho dos
+# paineis com texto largo/RTL). Sem eles, o nucleo continua funcionando so
+# com a biblioteca padrao, como pede o CONTRIBUTING.
+try:
+    from wcwidth import wcwidth, wcswidth
+except ImportError:  # pragma: no cover - depende do ambiente
+    import unicodedata
+
+    def wcwidth(ch):
+        if unicodedata.combining(ch):
+            return 0
+        return 2 if unicodedata.east_asian_width(ch) in ("W", "F") else 1
+
+    def wcswidth(text):
+        return sum(max(0, wcwidth(ch)) for ch in str(text))
+
+try:
+    import arabic_reshaper
+    from bidi.algorithm import get_display
+except ImportError:  # pragma: no cover - depende do ambiente
+    arabic_reshaper = None
+    get_display = None
 
 
 def has_rtl(s):
@@ -532,6 +551,8 @@ def has_rtl(s):
 
 
 def rtl(s):
+    if arabic_reshaper is None or get_display is None:
+        return s
     return get_display(arabic_reshaper.reshape(s))
 
 
