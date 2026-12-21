@@ -205,7 +205,12 @@ def rebuild_apk(decoded_dir: Path, output_apk: Path) -> dict[str, Any]:
     if not decoded_dir.is_dir():
         return {"ok": False, "message": f"Pasta não encontrada: {decoded_dir}"}
     output_apk.parent.mkdir(parents=True, exist_ok=True)
-    result = _run([apktool, "b", str(decoded_dir), "-o", str(output_apk)], timeout=600)
+    # aapt2 primeiro (aapt v1 falha em recursos modernos com
+    # "First type is not attr"); cai para o padrão se o apktool
+    # local não conhecer a flag.
+    result = _run([apktool, "b", "--use-aapt2", str(decoded_dir), "-o", str(output_apk)], timeout=600)
+    if result["returncode"] != 0 and "Unknown option" in result["stderr"]:
+        result = _run([apktool, "b", str(decoded_dir), "-o", str(output_apk)], timeout=600)
     ok = result["returncode"] == 0 and output_apk.is_file()
     return {"ok": ok, "returncode": result["returncode"], "stdout": result["stdout"][-4000:],
             "stderr": result["stderr"][-4000:], "output": str(output_apk)}
