@@ -19,10 +19,13 @@ class BannerTests(unittest.TestCase):
     def test_banner_cabe_em_tela_pequena(self):
         self.assertLessEqual(banner.big_width(), 40)
 
-    def test_banner_largo_tem_7_linhas_e_so_blocos(self):
+    def test_banner_largo_tem_arte_e_subtitulos(self):
+        # Banner atual: linha em branco + 6 linhas de arte + 2 subtitulos
+        # + linha em branco = 10 linhas.
         lines = banner.render(60, ("", "", ""))
-        self.assertEqual(len(lines), 7)
-        self.assertTrue(set("".join(lines)) <= {"█", " "})
+        self.assertEqual(len(lines), 10)
+        self.assertIn("ANDROID APK ANALYSIS", "\n".join(lines))
+        self.assertIn("REVERSE ENGINEERING AGENT", "\n".join(lines))
 
     def test_banner_compacto_em_terminal_estreito(self):
         lines = banner.render(30, ("", "", ""))

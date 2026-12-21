@@ -9,8 +9,17 @@ ART = [
     "╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝╚═════╝",
 ]
 
+def big_width() -> int:
+    """Largura (em colunas) da arte do banner grande."""
+    return max(len(line) for line in ART)
+
+
 def render(columns: int, colors: tuple[str, str, str]) -> list[str]:
     green, cyan, reset = colors
+    # Terminal mais estreito que a arte: banner compacto de 1 linha,
+    # para nao quebrar o desenho em telas pequenas do Termux.
+    if int(columns) < big_width():
+        return [f"{cyan}ReaDroid{reset}"]
     gold = "\033[38;5;220m"
     width = max(24, min(int(columns), 78))
 
